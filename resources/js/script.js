@@ -1,84 +1,54 @@
-$(document).ready(function() {
-    
-    
-    /* For the sticky navigation */
-    $('.js--section-features').waypoint(function(direction) {
-        if (direction == "down") {
-            $('nav').addClass('sticky');
-        } else {
-            $('nav').removeClass('sticky');
-        }
-    }, {
-      offset: '60px;'
-    });
-    
-    
-    /* Scroll on buttons */
-    $('.js--scroll-to-plans').click(function () {
-       $('html, body').animate({scrollTop: $('.js--section-plans').offset().top}, 1000); 
-    });
-    
-    $('.js--scroll-to-start').click(function () {
-       $('html, body').animate({scrollTop: $('.js--section-features').offset().top}, 1000); 
-    });
-    
-    
-    /* Navigation scroll */
-    $(function() {
-      $('a[href*=#]:not([href=#])').click(function() {
-        if (location.pathname.replace(/^\//,'') == this.pathname.replace(/^\//,'') && location.hostname == this.hostname) {
-          var target = $(this.hash);
-          target = target.length ? target : $('[name=' + this.hash.slice(1) +']');
-          if (target.length) {
-            $('html,body').animate({
-              scrollTop: target.offset().top
-            }, 1000);
-            return false;
-          }
-        }
-      });
-    });
-    
-    
-    /* Animations on scroll */
-    $('.js--wp-1').waypoint(function(direction) {
-        $('.js--wp-1').addClass('animated fadeIn');
-    }, {
-        offset: '50%'
-    });
-    
-    $('.js--wp-2').waypoint(function(direction) {
-        $('.js--wp-2').addClass('animated fadeInUp');
-    }, {
-        offset: '50%'
-    });
-    
-    $('.js--wp-3').waypoint(function(direction) {
-        $('.js--wp-3').addClass('animated fadeIn');
-    }, {
-        offset: '50%'
-    });
-    
-    $('.js--wp-4').waypoint(function(direction) {
-        $('.js--wp-4').addClass('animated pulse');
-    }, {
-        offset: '50%'
-    });
-    
-    
-    /* Mobile navigation */
-    $('.js--nav-icon').click(function() {
-        var nav = $('.js--main-nav');
-        var icon = $('.js--nav-icon i');
-        
-        nav.slideToggle(200);
-        
-        if (icon.hasClass('ion-navicon-round')) {
-            icon.addClass('ion-close-round');
-            icon.removeClass('ion-navicon-round');
-        } else {
-            icon.addClass('ion-navicon-round');
-            icon.removeClass('ion-close-round');
-        }        
-    });
+const dialog = document.querySelector('#task-dialog');
+const form = document.querySelector('#task-form');
+const taskName = document.querySelector('#task-name');
+const taskList = document.querySelector('#task-list');
+const toast = document.querySelector('#toast');
+
+function openTaskDialog() {
+  dialog.showModal();
+  setTimeout(() => taskName.focus(), 100);
+}
+
+document.querySelector('#new-task').addEventListener('click', openTaskDialog);
+document.querySelector('#add-task').addEventListener('click', openTaskDialog);
+
+form.addEventListener('submit', (event) => {
+  if (event.submitter?.value === 'cancel' || !taskName.value.trim()) return;
+  event.preventDefault();
+  const task = document.createElement('article');
+  task.className = 'task';
+  task.dataset.task = taskName.value.trim();
+  task.innerHTML = `<button class="check" aria-label="Complete task"></button><div class="task-body"><div class="task-title"><h3></h3><span class="tag personal">New</span></div><p>Added to your plan for today</p><div class="meta"><span>▣ Today</span><span>◷ 30m</span></div></div>`;
+  task.querySelector('h3').textContent = taskName.value.trim();
+  taskList.append(task);
+  taskName.value = '';
+  dialog.close();
+  showToast('Task added to your day');
+});
+
+taskList.addEventListener('click', (event) => {
+  const button = event.target.closest('.check');
+  if (!button) return;
+  const task = button.closest('.task');
+  task.classList.toggle('done');
+  if (task.classList.contains('done')) showToast('Task completed');
+});
+
+function showToast(message) {
+  toast.querySelector('small').textContent = message;
+  toast.classList.add('show');
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+document.querySelector('#start-focus').addEventListener('click', (event) => {
+  event.currentTarget.innerHTML = 'Focus mode on <span>✓</span>';
+  showToast('Notifications paused for 90 minutes');
+});
+
+document.addEventListener('keydown', (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    document.querySelector('.search input').focus();
+  }
 });
